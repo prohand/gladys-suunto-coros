@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14181f"/>
+      <stop offset="1" stop-color="#262c36"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d232c"/>
+      <stop offset="1" stop-color="#0d1015"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="534" fill="url(#bg)"/>
+
+  <!-- Track lines, a running-track feel -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="18">
+    <ellipse cx="610" cy="267" rx="330" ry="250"/>
+    <ellipse cx="610" cy="267" rx="270" ry="195"/>
+  </g>
+
+  <!-- Sports watch -->
+  <g transform="translate(560 267)">
+    <!-- Straps -->
+    <rect x="-62" y="-235" width="124" height="150" rx="26" fill="#3a414d"/>
+    <rect x="-62" y="85" width="124" height="150" rx="26" fill="#3a414d"/>
+    <g fill="#2b313b">
+      <rect x="-40" y="-215" width="80" height="10" rx="5"/>
+      <rect x="-40" y="-190" width="80" height="10" rx="5"/>
+      <rect x="-40" y="180" width="80" height="10" rx="5"/>
+      <rect x="-40" y="205" width="80" height="10" rx="5"/>
+    </g>
+    <!-- Push buttons -->
+    <rect x="128" y="-58" width="22" height="34" rx="6" fill="#ff6b2c"/>
+    <rect x="128" y="24" width="22" height="34" rx="6" fill="#596273"/>
+    <rect x="-150" y="-17" width="22" height="34" rx="6" fill="#596273"/>
+    <!-- Case and bezel -->
+    <circle r="140" fill="#596273"/>
+    <circle r="126" fill="#2b313b"/>
+    <g stroke="#c8ced8" stroke-width="5" stroke-linecap="round">
+      <line x1="0" y1="-120" x2="0" y2="-106"/>
+      <line x1="0" y1="106" x2="0" y2="120"/>
+      <line x1="-120" y1="0" x2="-106" y2="0"/>
+      <line x1="106" y1="0" x2="120" y2="0"/>
+    </g>
+    <circle r="102" fill="url(#face)"/>
+    <!-- Training progress ring -->
+    <circle r="90" fill="none" stroke="#333b47" stroke-width="9"/>
+    <circle r="90" fill="none" stroke="#ff6b2c" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="400 566" transform="rotate(-90)"/>
+    <!-- Heart-rate trace -->
+    <polyline points="-70,8 -38,8 -26,-10 -14,30 0,-44 14,24 26,8 70,8"
+      fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Name -->
+  <g font-family="DejaVu Sans, Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="56" y="232" font-size="74" font-weight="bold">Suunto</text>
+    <text x="56" y="318" font-size="74" font-weight="bold"><tspan fill="#ff6b2c">/</tspan> COROS</text>
+    <text x="58" y="372" font-size="26" fill="#aeb6c2">Sports watches in Gladys</text>
+  </g>
+  <rect x="58" y="400" width="86" height="8" rx="4" fill="#ff6b2c"/>
+</svg>
