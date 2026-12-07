@@ -1,6 +1,6 @@
 {
   "name": "gladys-suunto-coros",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Suunto / COROS integration for Gladys Assistant: workouts, sleep and activity from your sports watches.",
   "type": "module",

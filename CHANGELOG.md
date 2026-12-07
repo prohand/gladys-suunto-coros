@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Added
 
 - First version of the Suunto / COROS integration, created from the Gladys JavaScript template.
@@ -30,4 +32,5 @@ the notes of the version's GitHub Release.
 
 - The example devices of the template (weather station, switch, light, plug, motion sensor, camera) and the Open-Meteo example driver.
 
-[Unreleased]: https://github.com/prohand/gladys-suunto-coros/commits/main
+[Unreleased]: https://github.com/prohand/gladys-suunto-coros/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-suunto-coros/releases/tag/v1.1.0
