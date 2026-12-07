@@ -7,10 +7,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { ACTIONS } from '../src/actions.js';
+import { COROS_REGIONS, DEFAULT_CONFIG } from '../src/config.js';
+import { LANGUAGES } from '../src/messages.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
+import { SCENE_TRIGGER_KEYS, SUUNTO_OAUTH_FIELD } from '../src/service.js';
+import { SPORTS, SPORT_LABELS } from '../src/sports.js';
 import { WIDGETS } from '../src/widgets.js';
-import { DEFAULT_CONFIG } from '../src/config.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
@@ -28,9 +31,6 @@ const allFields = [
   ].flatMap((item) => item.fields ?? []),
   ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
 ];
-
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -57,13 +57,13 @@ function isAtLeast(version, required) {
   return true;
 }
 
-test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
-  for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
+test('every manifest action has a registered handler, and vice versa', () => {
+  const declared = keysOf(manifest.actions);
+  for (const key of declared) {
+    assert.equal(typeof ACTIONS[key], 'function', `manifest action "${key}" has no handler`);
+  }
+  for (const key of Object.keys(ACTIONS)) {
+    assert.ok(declared.includes(key), `handler "${key}" is not declared in actions`);
   }
 });
 
@@ -82,7 +82,7 @@ test('declaring catalog categories requires Gladys >= 4.86.0', () => {
 
 test('declaring scene triggers, scene actions or widgets requires Gladys >= 5.1.0', () => {
   const declared = CAPABILITY_FIELDS.filter((field) => manifest[field] !== undefined);
-  assert.ok(declared.length > 0, 'the template demonstrates the capability fields');
+  assert.ok(declared.length > 0, 'the integration declares the capability fields');
   assert.ok(
     isAtLeast(minGladysVersion(), CAPABILITY_MIN_GLADYS_VERSION),
     `${declared.join(', ')} requires gladys_version >= 5.1.0, got "${manifest.gladys_version}"`,
@@ -135,7 +135,7 @@ test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
 
 test('section fields are purely presentational', () => {
   const sections = manifest.config_schema.filter((f) => f.type === 'section');
-  assert.ok(sections.length > 0, 'the template demonstrates at least one section block');
+  assert.ok(sections.length > 0, 'the configuration is split in sections');
   for (const section of sections) {
     // A section stores NO value: declaring `required`, `default` or
     // `placeholder` on it rejects the manifest, and its key must never leak
@@ -160,7 +160,7 @@ test('section fields are purely presentational', () => {
 
 test('dynamic selects declare a source and no static options', () => {
   const dynamicSelects = allFields.filter((f) => f.source !== undefined);
-  assert.ok(dynamicSelects.length > 0, 'the template demonstrates a dynamic select');
+  assert.ok(dynamicSelects.length > 0, 'scenes and widgets pick a watch account');
   for (const field of dynamicSelects) {
     assert.equal(field.source, 'devices', 'the only core-defined source in V1 is "devices"');
     assert.equal(
@@ -196,9 +196,74 @@ test('the catalog description holds 10 to 100 characters per language', () => {
 test('field placeholders are multi-language objects', () => {
   // Like `label` and `description`: a plain string rejects the manifest.
   const withPlaceholder = allFields.filter((f) => f.placeholder !== undefined);
-  assert.ok(withPlaceholder.length > 0, 'the template demonstrates a placeholder');
+  assert.ok(withPlaceholder.length > 0, 'the identifiers show an example');
   for (const field of withPlaceholder) {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
+  }
+});
+
+// Every multi-language text of the manifest, with its path.
+function multiLanguageTexts(node, path = 'manifest', found = []) {
+  if (Array.isArray(node)) {
+    node.forEach((item, index) => multiLanguageTexts(item, `${path}[${index}]`, found));
+  } else if (node && typeof node === 'object') {
+    for (const [key, value] of Object.entries(node)) {
+      if (
+        ['label', 'description', 'placeholder'].includes(key) &&
+        value &&
+        typeof value === 'object'
+      ) {
+        found.push([`${path}.${key}`, value]);
+      } else {
+        multiLanguageTexts(value, `${path}.${key}`, found);
+      }
+    }
+  }
+  return found;
+}
+
+test('every manifest text exists in English, French, German and Spanish', () => {
+  const texts = multiLanguageTexts(manifest);
+  assert.ok(texts.length > 50);
+  for (const [path, text] of texts) {
+    for (const language of LANGUAGES) {
+      assert.ok(
+        typeof text[language] === 'string' && text[language].length > 0,
+        `${path}.${language} is missing`,
+      );
+    }
+  }
+});
+
+test('the integration is cloud only, worldwide', () => {
+  // Both services are online accounts: no local transport, so no "prefer the
+  // local connection" choice to read; both brands sell worldwide.
+  assert.deepEqual(manifest.transports, ['cloud']);
+  assert.equal(manifest.countries, undefined);
+});
+
+test('the Suunto Connect button is the oauth2 field the code handles', () => {
+  const field = manifest.config_schema.find((entry) => entry.type === 'oauth2');
+  assert.equal(field?.key, SUUNTO_OAUTH_FIELD);
+});
+
+test('the COROS regions of the manifest are the ones the code knows', () => {
+  const field = manifest.config_schema.find((entry) => entry.key === 'coros_region');
+  assert.deepEqual(
+    field.options.map((option) => option.value),
+    COROS_REGIONS,
+  );
+});
+
+test('the sport filter of new_workout lists exactly the sports of the code', () => {
+  const trigger = manifest.scene_triggers.find((entry) => entry.key === 'new_workout');
+  const options = trigger.fields.find((field) => field.key === 'sport').options;
+  assert.deepEqual(
+    options.map((option) => option.value),
+    SPORTS,
+  );
+  for (const option of options) {
+    assert.deepEqual(option.label, SPORT_LABELS[option.value], `label of ${option.value}`);
   }
 });

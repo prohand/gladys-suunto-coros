@@ -32,15 +32,22 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/service.js                    accounts from the config, sync, states, scene events, OAuth2, status
+src/accounts.js                   one Suunto/COROS account: schedule (Suunto quota), new workouts
+src/providers/suunto.js           Suunto Cloud API client (official, OAuth2 + subscription key)
+src/providers/coros.js            COROS Training Hub client (e-mail + MD5 password, one session)
+src/devices/index.js              registry: one device per account + dispatch helpers
+src/devices/watch.js              the watch account device (features, states)
+src/sports.js                     shared sport keys (scene filter) and labels
+src/actions.js                    manifest `actions` handlers (test_connection)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/messages.js                   user-facing texts in en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/storage.js                    persistent state in /data/state.json
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/en.md, fr.md, de.md, es.md   user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake cloud (test/fixtures.js)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

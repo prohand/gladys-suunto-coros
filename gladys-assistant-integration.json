@@ -3,177 +3,820 @@
   "type": "device",
   "name": "Suunto / COROS",
   "description": {
-    "en": "Montres de sport",
-    "fr": "Intégration Suunto / COROS pour Gladys Assistant.",
-    "de": "Suunto / COROS-Integration für Gladys Assistant.",
-    "es": "Integración de Suunto / COROS para Gladys Assistant."
+    "en": "Workouts, sleep and activity from your Suunto and COROS sports watches in Gladys.",
+    "fr": "Séances, sommeil et activité de vos montres de sport Suunto et COROS dans Gladys.",
+    "de": "Trainings, Schlaf und Aktivität Ihrer Suunto- und COROS-Sportuhren in Gladys.",
+    "es": "Entrenamientos, sueño y actividad de sus relojes deportivos Suunto y COROS en Gladys."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-suunto-coros:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-suunto-coros/main/cover.png",
   "categories": ["leisure"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Connect a Suunto account, a COROS account, or both: each one becomes a device with your last workout, your 7-day totals and your daily data. Fill in only the brand you use.",
+        "fr": "Connectez un compte Suunto, un compte COROS, ou les deux : chacun devient un appareil avec votre dernière séance, vos totaux sur 7 jours et vos données du jour. Ne remplissez que la marque que vous utilisez.",
+        "de": "Verbinden Sie ein Suunto-Konto, ein COROS-Konto oder beide: Jedes wird zu einem Gerät mit Ihrer letzten Einheit, Ihren 7-Tage-Summen und Ihren Tagesdaten. Füllen Sie nur die Marke aus, die Sie nutzen.",
+        "es": "Conecte una cuenta Suunto, una cuenta COROS o ambas: cada una se convierte en un dispositivo con su última sesión, sus totales de 7 días y sus datos del día. Rellene solo la marca que utiliza."
+      }
+    },
+    {
+      "key": "suunto_section",
+      "type": "section",
+      "label": {
+        "en": "Suunto",
+        "fr": "Suunto",
+        "de": "Suunto",
+        "es": "Suunto"
+      },
+      "description": {
+        "en": "Suunto data comes from the official Suunto Cloud API. Create an application in the Suunto API Zone, subscribe to the Developer API, fill in the three values below and save. Then click \"Connect\" and sign in with your Suunto app account. The \"Test the connection\" button shows the redirect URI to register in your application.",
+        "fr": "Les données Suunto viennent de l'API officielle Suunto Cloud. Créez une application dans la Suunto API Zone, abonnez-vous à la Developer API, renseignez les trois valeurs ci-dessous et enregistrez. Cliquez ensuite sur « Connecter » et identifiez-vous avec votre compte de l'appli Suunto. Le bouton « Tester la connexion » affiche l'URI de redirection à déclarer dans votre application.",
+        "de": "Die Suunto-Daten stammen aus der offiziellen Suunto Cloud API. Erstellen Sie eine Anwendung in der Suunto API Zone, abonnieren Sie die Developer API, geben Sie die drei Werte unten ein und speichern Sie. Klicken Sie dann auf „Verbinden“ und melden Sie sich mit Ihrem Suunto-App-Konto an. Die Schaltfläche „Verbindung testen“ zeigt die Weiterleitungs-URI, die Sie in Ihrer Anwendung eintragen müssen.",
+        "es": "Los datos de Suunto proceden de la API oficial Suunto Cloud. Cree una aplicación en la Suunto API Zone, suscríbase a la Developer API, indique los tres valores siguientes y guarde. Después pulse «Conectar» e inicie sesión con su cuenta de la app Suunto. El botón «Probar la conexión» muestra la URI de redirección que debe registrar en su aplicación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://apizone.suunto.com/how-to-start",
+          "label": {
+            "en": "Suunto API Zone: how to start",
+            "fr": "Suunto API Zone : pour commencer",
+            "de": "Suunto API Zone: Erste Schritte",
+            "es": "Suunto API Zone: cómo empezar"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "suunto_client_id",
+      "type": "string",
+      "label": {
+        "en": "Suunto client id",
+        "fr": "Identifiant client Suunto",
+        "de": "Suunto-Client-ID",
+        "es": "ID de cliente de Suunto"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Client id of your Suunto API Zone application.",
+        "fr": "Identifiant client de votre application Suunto API Zone.",
+        "de": "Client-ID Ihrer Anwendung in der Suunto API Zone.",
+        "es": "ID de cliente de su aplicación de la Suunto API Zone."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "placeholder": {
+        "en": "e.g. my-gladys-app",
+        "fr": "ex. mon-appli-gladys",
+        "de": "z. B. meine-gladys-app",
+        "es": "p. ej. mi-app-gladys"
+      },
       "required": false,
-      "default": "celsius",
+      "default": ""
+    },
+    {
+      "key": "suunto_client_secret",
+      "type": "secret",
+      "label": {
+        "en": "Suunto client secret",
+        "fr": "Secret client Suunto",
+        "de": "Suunto-Client-Secret",
+        "es": "Secreto de cliente de Suunto"
+      },
+      "required": false
+    },
+    {
+      "key": "suunto_subscription_key",
+      "type": "secret",
+      "label": {
+        "en": "Suunto subscription key",
+        "fr": "Clé d'abonnement Suunto",
+        "de": "Suunto-Abonnementschlüssel",
+        "es": "Clave de suscripción de Suunto"
+      },
+      "description": {
+        "en": "Primary or secondary key of your Developer API subscription (API Zone profile).",
+        "fr": "Clé primaire ou secondaire de votre abonnement Developer API (profil API Zone).",
+        "de": "Primär- oder Sekundärschlüssel Ihres Developer-API-Abonnements (API-Zone-Profil).",
+        "es": "Clave primaria o secundaria de su suscripción a la Developer API (perfil de la API Zone)."
+      },
+      "required": false
+    },
+    {
+      "key": "suunto_account",
+      "type": "oauth2",
+      "label": {
+        "en": "Suunto account",
+        "fr": "Compte Suunto",
+        "de": "Suunto-Konto",
+        "es": "Cuenta Suunto"
+      },
+      "description": {
+        "en": "Save the three values above first, then connect your Suunto account.",
+        "fr": "Enregistrez d'abord les trois valeurs ci-dessus, puis connectez votre compte Suunto.",
+        "de": "Speichern Sie zuerst die drei Werte oben und verbinden Sie dann Ihr Suunto-Konto.",
+        "es": "Guarde primero los tres valores anteriores y luego conecte su cuenta Suunto."
+      }
+    },
+    {
+      "key": "coros_section",
+      "type": "section",
+      "label": {
+        "en": "COROS",
+        "fr": "COROS",
+        "de": "COROS",
+        "es": "COROS"
+      },
+      "description": {
+        "en": "COROS has no public API for individuals: the integration signs in to the Training Hub with your COROS e-mail and password. COROS allows one Training Hub session per account, so signing in to the Training Hub website ends the integration's session (it signs in again on its own) and the other way round. The COROS mobile app is not affected.",
+        "fr": "COROS n'a pas d'API publique pour les particuliers : l'intégration se connecte au Training Hub avec votre e-mail et votre mot de passe COROS. COROS n'autorise qu'une session Training Hub par compte : vous connecter au site Training Hub ferme la session de l'intégration (elle se reconnecte seule), et inversement. L'appli mobile COROS n'est pas concernée.",
+        "de": "COROS bietet keine öffentliche API für Privatpersonen: Die Integration meldet sich mit Ihrer COROS-E-Mail und Ihrem Passwort beim Training Hub an. COROS erlaubt eine Training-Hub-Sitzung pro Konto: Eine Anmeldung auf der Training-Hub-Website beendet die Sitzung der Integration (sie meldet sich selbst neu an) und umgekehrt. Die COROS-App ist nicht betroffen.",
+        "es": "COROS no tiene API pública para particulares: la integración inicia sesión en el Training Hub con su correo y su contraseña de COROS. COROS solo permite una sesión del Training Hub por cuenta: iniciar sesión en el sitio Training Hub cierra la sesión de la integración (vuelve a conectarse sola) y viceversa. La app móvil de COROS no se ve afectada."
+      },
+      "links": [
+        {
+          "url": "https://training.coros.com",
+          "label": {
+            "en": "COROS Training Hub",
+            "fr": "COROS Training Hub",
+            "de": "COROS Training Hub",
+            "es": "COROS Training Hub"
+          }
+        }
+      ]
+    },
+    {
+      "key": "coros_email",
+      "type": "string",
+      "label": {
+        "en": "COROS e-mail",
+        "fr": "E-mail COROS",
+        "de": "COROS-E-Mail",
+        "es": "Correo de COROS"
+      },
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "coros_password",
+      "type": "secret",
+      "label": {
+        "en": "COROS password",
+        "fr": "Mot de passe COROS",
+        "de": "COROS-Passwort",
+        "es": "Contraseña de COROS"
+      },
+      "required": false
+    },
+    {
+      "key": "coros_region",
+      "type": "select",
+      "label": {
+        "en": "COROS region",
+        "fr": "Région COROS",
+        "de": "COROS-Region",
+        "es": "Región de COROS"
+      },
+      "description": {
+        "en": "Region of your COROS account: a session from one region is refused by the others.",
+        "fr": "Région de votre compte COROS : une session d'une région est refusée par les autres.",
+        "de": "Region Ihres COROS-Kontos: Eine Sitzung einer Region wird von den anderen abgelehnt.",
+        "es": "Región de su cuenta COROS: una sesión de una región es rechazada por las demás."
+      },
+      "required": false,
+      "default": "eu",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "eu",
+          "label": {
+            "en": "Europe",
+            "fr": "Europe",
+            "de": "Europa",
+            "es": "Europa"
+          }
+        },
+        {
+          "value": "us",
+          "label": {
+            "en": "Americas and rest of the world",
+            "fr": "Amériques et reste du monde",
+            "de": "Amerika und übrige Welt",
+            "es": "América y resto del mundo"
+          }
+        },
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "fr": "Chine",
+            "de": "China",
+            "es": "China"
+          }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the accounts are read, in seconds (15 minutes minimum). Suunto is read at most every 2 hours (workouts) and 6 hours (daily data), to stay within the weekly quota of its Developer API.",
+        "fr": "Fréquence de lecture des comptes, en secondes (15 minutes minimum). Suunto est lu au plus toutes les 2 heures (séances) et 6 heures (données du jour), pour rester dans le quota hebdomadaire de sa Developer API.",
+        "de": "Wie oft die Konten gelesen werden, in Sekunden (mindestens 15 Minuten). Suunto wird höchstens alle 2 Stunden (Einheiten) und alle 6 Stunden (Tagesdaten) gelesen, um im Wochenkontingent der Developer API zu bleiben.",
+        "es": "Frecuencia de lectura de las cuentas, en segundos (15 minutos como mínimo). Suunto se lee como máximo cada 2 horas (sesiones) y cada 6 horas (datos del día), para respetar la cuota semanal de su Developer API."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 3600,
+      "min": 900,
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_workout",
+      "label": {
+        "en": "New workout",
+        "fr": "Nouvelle séance",
+        "de": "Neue Trainingseinheit",
+        "es": "Nueva sesión"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A workout recorded on a Suunto or COROS watch reached the cloud.",
+        "fr": "Une séance enregistrée sur une montre Suunto ou COROS est arrivée dans le cloud.",
+        "de": "Eine auf einer Suunto- oder COROS-Uhr aufgezeichnete Einheit ist in der Cloud angekommen.",
+        "es": "Una sesión registrada en un reloj Suunto o COROS ha llegado a la nube."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Watch account",
+            "fr": "Compte montre",
+            "de": "Uhr-Konto",
+            "es": "Cuenta del reloj"
+          }
         },
         {
-          "key": "target",
+          "key": "sport",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Sports",
+            "fr": "Sports",
+            "de": "Sportarten",
+            "es": "Deportes"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "running",
+              "label": {
+                "en": "Running",
+                "fr": "Course à pied",
+                "de": "Laufen",
+                "es": "Carrera"
+              }
+            },
+            {
+              "value": "trail_running",
+              "label": {
+                "en": "Trail running",
+                "fr": "Trail",
+                "de": "Traillauf",
+                "es": "Trail running"
+              }
+            },
+            {
+              "value": "walking",
+              "label": {
+                "en": "Walking",
+                "fr": "Marche",
+                "de": "Gehen",
+                "es": "Caminata"
+              }
+            },
+            {
+              "value": "hiking",
+              "label": {
+                "en": "Hiking",
+                "fr": "Randonnée",
+                "de": "Wandern",
+                "es": "Senderismo"
+              }
+            },
+            {
+              "value": "cycling",
+              "label": {
+                "en": "Cycling",
+                "fr": "Vélo",
+                "de": "Radfahren",
+                "es": "Ciclismo"
+              }
+            },
+            {
+              "value": "mountain_biking",
+              "label": {
+                "en": "Mountain biking",
+                "fr": "VTT",
+                "de": "Mountainbiken",
+                "es": "Bicicleta de montaña"
+              }
+            },
+            {
+              "value": "indoor_cycling",
+              "label": {
+                "en": "Indoor cycling",
+                "fr": "Vélo d'intérieur",
+                "de": "Indoor-Radfahren",
+                "es": "Ciclismo indoor"
+              }
+            },
+            {
+              "value": "swimming",
+              "label": {
+                "en": "Swimming",
+                "fr": "Natation",
+                "de": "Schwimmen",
+                "es": "Natación"
+              }
+            },
+            {
+              "value": "skiing",
+              "label": {
+                "en": "Skiing",
+                "fr": "Ski",
+                "de": "Skifahren",
+                "es": "Esquí"
+              }
+            },
+            {
+              "value": "strength",
+              "label": {
+                "en": "Strength training",
+                "fr": "Musculation",
+                "de": "Krafttraining",
+                "es": "Entrenamiento de fuerza"
+              }
+            },
+            {
+              "value": "yoga",
+              "label": {
+                "en": "Yoga",
+                "fr": "Yoga",
+                "de": "Yoga",
+                "es": "Yoga"
+              }
+            },
+            {
+              "value": "rowing",
+              "label": {
+                "en": "Rowing",
+                "fr": "Aviron",
+                "de": "Rudern",
+                "es": "Remo"
+              }
+            },
+            {
+              "value": "paddling",
+              "label": {
+                "en": "Paddling",
+                "fr": "Pagaie",
+                "de": "Paddeln",
+                "es": "Remo en kayak"
+              }
+            },
+            {
+              "value": "other",
+              "label": {
+                "en": "Other sport",
+                "fr": "Autre sport",
+                "de": "Andere Sportart",
+                "es": "Otro deporte"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "provider",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Brand",
+            "fr": "Marque",
+            "de": "Marke",
+            "es": "Marca"
+          }
+        },
+        {
+          "key": "sport",
+          "type": "string",
+          "label": {
+            "en": "Sport",
+            "fr": "Sport",
+            "de": "Sportart",
+            "es": "Deporte"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Workout name",
+            "fr": "Nom de la séance",
+            "de": "Name der Einheit",
+            "es": "Nombre de la sesión"
+          }
+        },
+        {
+          "key": "distance_km",
+          "type": "number",
+          "label": {
+            "en": "Distance (km)",
+            "fr": "Distance (km)",
+            "de": "Distanz (km)",
+            "es": "Distancia (km)"
+          }
+        },
+        {
+          "key": "duration_minutes",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (min)",
+            "es": "Duración (min)"
+          }
+        },
+        {
+          "key": "calories",
+          "type": "number",
+          "label": {
+            "en": "Calories (kcal)",
+            "fr": "Calories (kcal)",
+            "de": "Kalorien (kcal)",
+            "es": "Calorías (kcal)"
+          }
+        },
+        {
+          "key": "avg_heart_rate",
+          "type": "number",
+          "label": {
+            "en": "Average heart rate (bpm)",
+            "fr": "Fréquence cardiaque moyenne (bpm)",
+            "de": "Durchschnittliche Herzfrequenz (bpm)",
+            "es": "Frecuencia cardiaca media (lpm)"
+          }
+        },
+        {
+          "key": "start_time",
+          "type": "string",
+          "label": {
+            "en": "Start time",
+            "fr": "Heure de début",
+            "de": "Startzeit",
+            "es": "Hora de inicio"
+          }
+        }
+      ]
+    },
+    {
+      "key": "account_disconnected",
+      "label": {
+        "en": "Account disconnected",
+        "fr": "Compte déconnecté",
+        "de": "Konto getrennt",
+        "es": "Cuenta desconectada"
+      },
+      "description": {
+        "en": "Suunto or COROS refused the sign-in: the account must be reconnected.",
+        "fr": "Suunto ou COROS a refusé la connexion : le compte doit être reconnecté.",
+        "de": "Suunto oder COROS hat die Anmeldung abgelehnt: Das Konto muss neu verbunden werden.",
+        "es": "Suunto o COROS rechazó el inicio de sesión: hay que volver a conectar la cuenta."
+      },
+      "fields": [
+        {
+          "key": "provider",
+          "type": "select",
+          "label": {
+            "en": "Brand",
+            "fr": "Marque",
+            "de": "Marke",
+            "es": "Marca"
+          },
+          "options": [
+            {
+              "value": "suunto",
+              "label": {
+                "en": "Suunto",
+                "fr": "Suunto",
+                "de": "Suunto",
+                "es": "Suunto"
+              }
+            },
+            {
+              "value": "coros",
+              "label": {
+                "en": "COROS",
+                "fr": "COROS",
+                "de": "COROS",
+                "es": "COROS"
+              }
+            }
+          ]
+        },
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Watch account",
+            "fr": "Compte montre",
+            "de": "Uhr-Konto",
+            "es": "Cuenta del reloj"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "provider",
+          "type": "string",
+          "label": {
+            "en": "Brand",
+            "fr": "Marque",
+            "de": "Marke",
+            "es": "Marca"
+          }
+        },
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "sync_now",
+      "label": {
+        "en": "Synchronize the watch data",
+        "fr": "Synchroniser les données de la montre",
+        "de": "Uhrdaten synchronisieren",
+        "es": "Sincronizar los datos del reloj"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read Suunto or COROS now instead of waiting for the next refresh.",
+        "fr": "Lit Suunto ou COROS maintenant au lieu d'attendre le prochain rafraîchissement.",
+        "de": "Liest Suunto oder COROS jetzt, statt auf die nächste Aktualisierung zu warten.",
+        "es": "Lee Suunto o COROS ahora en lugar de esperar a la próxima actualización."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Watch account (all if empty)",
+            "fr": "Compte montre (tous si vide)",
+            "de": "Uhr-Konto (alle, wenn leer)",
+            "es": "Cuenta del reloj (todas si está vacío)"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "new_workouts",
+          "type": "number",
+          "label": {
+            "en": "New workouts",
+            "fr": "Nouvelles séances",
+            "de": "Neue Einheiten",
+            "es": "Sesiones nuevas"
+          }
+        },
+        {
+          "key": "last_workout_sport",
+          "type": "string",
+          "label": {
+            "en": "Last workout sport",
+            "fr": "Sport de la dernière séance",
+            "de": "Sportart der letzten Einheit",
+            "es": "Deporte de la última sesión"
+          }
+        },
+        {
+          "key": "last_workout_distance_km",
+          "type": "number",
+          "label": {
+            "en": "Last workout distance (km)",
+            "fr": "Distance de la dernière séance (km)",
+            "de": "Distanz der letzten Einheit (km)",
+            "es": "Distancia de la última sesión (km)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_last_workout",
+      "label": {
+        "en": "Get the last workout",
+        "fr": "Lire la dernière séance",
+        "de": "Letzte Einheit abrufen",
+        "es": "Obtener la última sesión"
+      },
+      "description": {
+        "en": "Last workout and 7-day totals of an account, for the next actions of the scene.",
+        "fr": "Dernière séance et totaux sur 7 jours d'un compte, pour les actions suivantes de la scène.",
+        "de": "Letzte Einheit und 7-Tage-Summen eines Kontos, für die nächsten Aktionen der Szene.",
+        "es": "Última sesión y totales de 7 días de una cuenta, para las siguientes acciones de la escena."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Watch account",
+            "fr": "Compte montre",
+            "de": "Uhr-Konto",
+            "es": "Cuenta del reloj"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "found",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Workout found",
+            "fr": "Séance trouvée",
+            "de": "Einheit gefunden",
+            "es": "Sesión encontrada"
+          }
+        },
+        {
+          "key": "sport",
+          "type": "string",
+          "label": {
+            "en": "Sport",
+            "fr": "Sport",
+            "de": "Sportart",
+            "es": "Deporte"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Workout name",
+            "fr": "Nom de la séance",
+            "de": "Name der Einheit",
+            "es": "Nombre de la sesión"
+          }
+        },
+        {
+          "key": "distance_km",
+          "type": "number",
+          "label": {
+            "en": "Distance (km)",
+            "fr": "Distance (km)",
+            "de": "Distanz (km)",
+            "es": "Distancia (km)"
+          }
+        },
+        {
+          "key": "duration_minutes",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (min)",
+            "es": "Duración (min)"
+          }
+        },
+        {
+          "key": "calories",
+          "type": "number",
+          "label": {
+            "en": "Calories (kcal)",
+            "fr": "Calories (kcal)",
+            "de": "Kalorien (kcal)",
+            "es": "Calorías (kcal)"
+          }
+        },
+        {
+          "key": "avg_heart_rate",
+          "type": "number",
+          "label": {
+            "en": "Average heart rate (bpm)",
+            "fr": "Fréquence cardiaque moyenne (bpm)",
+            "de": "Durchschnittliche Herzfrequenz (bpm)",
+            "es": "Frecuencia cardiaca media (lpm)"
+          }
+        },
+        {
+          "key": "start_time",
+          "type": "string",
+          "label": {
+            "en": "Start time",
+            "fr": "Heure de début",
+            "de": "Startzeit",
+            "es": "Hora de inicio"
+          }
+        },
+        {
+          "key": "week_workouts",
+          "type": "number",
+          "label": {
+            "en": "Workouts (7 days)",
+            "fr": "Séances (7 jours)",
+            "de": "Einheiten (7 Tage)",
+            "es": "Sesiones (7 días)"
+          }
+        },
+        {
+          "key": "week_distance_km",
+          "type": "number",
+          "label": {
+            "en": "Distance (7 days, km)",
+            "fr": "Distance (7 jours, km)",
+            "de": "Distanz (7 Tage, km)",
+            "es": "Distancia (7 días, km)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "training_summary",
+      "label": {
+        "en": "Training summary",
+        "fr": "Résumé d'entraînement",
+        "de": "Trainingsübersicht",
+        "es": "Resumen de entrenamiento"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "7-day totals, daily data, last workouts and a sync button for one watch account.",
+        "fr": "Totaux sur 7 jours, données du jour, dernières séances et bouton de synchro d'un compte.",
+        "de": "7-Tage-Summen, Tagesdaten, letzte Einheiten und Sync-Taste für ein Uhr-Konto.",
+        "es": "Totales de 7 días, datos del día, últimas sesiones y botón de sincronización de una cuenta."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Watch account (first one if empty)",
+            "fr": "Compte montre (le premier si vide)",
+            "de": "Uhr-Konto (das erste, wenn leer)",
+            "es": "Cuenta del reloj (la primera si está vacío)"
+          }
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }

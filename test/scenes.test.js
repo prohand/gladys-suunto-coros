@@ -2,92 +2,111 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
-import { normalizeConfig } from '../src/config.js';
+import { createService } from '../src/service.js';
+import { createMemoryStorage } from '../src/storage.js';
+import {
+  COROS_CONFIG,
+  HOUR,
+  NOW,
+  corosActivity,
+  createClock,
+  createFakeCloud,
+} from './fixtures.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
+const declaredOutputs = (key) =>
+  manifest.scene_actions.find((entry) => entry.key === key).outputs.map((output) => output.key);
 
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
-const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
+async function setup() {
+  const gladys = createFakeGladys({ config: COROS_CONFIG });
+  const cloud = createFakeCloud();
+  const clock = createClock();
+  const service = createService({
+    gladys,
+    storage: createMemoryStorage(),
+    fetch: cloud.fetch,
+    now: clock.fn,
+  });
+  await service.init();
+  service.configure(COROS_CONFIG);
+  return { gladys, cloud, clock, service };
+}
 
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
-
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
+function assertDeclared(key, outputs) {
+  for (const [name, value] of Object.entries(outputs)) {
+    assert.ok(declaredOutputs(key).includes(name), `output "${name}" is not declared`);
+    assert.ok(value === null || typeof value !== 'object', `output "${name}" must be a scalar`);
   }
+}
+
+test('sync_now reads the account now and reports the new workouts', async () => {
+  const env = await setup();
+  await env.service.syncAll();
+  env.cloud.coros.activities.unshift(corosActivity({ id: 'c-9', startMs: NOW + HOUR, km: 50 }));
+  env.clock.advance(5 * 60 * 1000); // way before the refresh interval
+  const outputs = await SCENE_ACTIONS.sync_now(env.service, { fields: {} });
+  assert.deepEqual(outputs, {
+    new_workouts: 1,
+    last_workout_sport: 'cycling',
+    last_workout_distance_km: 50,
+  });
+  assertDeclared('sync_now', outputs);
+  assert.equal(env.gladys.fake.sceneEvents.length, 1, 'the new workout is announced too');
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
-  }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+test('sync_now on one device, and on an unknown one', async () => {
+  const env = await setup();
+  await env.service.syncAll();
+  env.clock.advance(5 * 60 * 1000);
+  const device = env.service.deviceIdOf(env.service.account('coros'));
+  const outputs = await SCENE_ACTIONS.sync_now(env.service, { fields: { device } });
+  assert.equal(outputs.new_workouts, 0);
+  await assert.rejects(
+    SCENE_ACTIONS.sync_now(env.service, { fields: { device: 'ext:test-integration:x' } }),
+    /Unknown device/,
   );
 });
 
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
+test('get_last_workout returns the last workout and the 7-day totals', async () => {
+  const env = await setup();
+  await env.service.syncAll();
+  const device = env.service.deviceIdOf(env.service.account('coros'));
+  const outputs = await SCENE_ACTIONS.get_last_workout(env.service, { fields: { device } });
+  assert.deepEqual(outputs, {
+    found: true,
+    sport: 'running',
+    name: 'Morning ride',
+    distance_km: 12,
+    duration_minutes: 60,
+    calories: 900,
+    avg_heart_rate: 132,
+    start_time: new Date(NOW - 2 * 24 * HOUR).toISOString(),
+    week_workouts: 1,
+    week_distance_km: 12,
   });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
-  }
+  assertDeclared('get_last_workout', outputs);
 });
 
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: false });
+test('get_last_workout reads the cloud once if nothing was read yet', async () => {
+  const env = await setup();
+  // A device known from a previous run, the account not read since the start.
+  await env.service.syncAll();
+  const device = env.service.deviceIdOf(env.service.account('coros'));
+  env.service.account('coros').snapshot.lastSync = null;
+  env.clock.advance(HOUR);
+  await SCENE_ACTIONS.get_last_workout(env.service, { fields: { device } });
+  assert.equal(env.cloud.callsTo('/activity/query').length, 2);
+});
+
+test('get_last_workout without any workout says so through `found`', async () => {
+  const env = await setup();
+  env.cloud.coros.activities = [];
+  await env.service.syncAll();
+  const device = env.service.deviceIdOf(env.service.account('coros'));
+  const outputs = await SCENE_ACTIONS.get_last_workout(env.service, { fields: { device } });
+  assert.equal(outputs.found, false);
+  assert.equal(outputs.week_workouts, 0);
 });
