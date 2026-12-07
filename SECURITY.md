@@ -19,6 +19,9 @@ Include, when you can:
 - what an attacker can do, and the steps to reproduce it;
 - the log lines that help (remove tokens, passwords and addresses first).
 
+Never send your Suunto client secret, subscription key or tokens, nor your COROS
+password, in a report: they are not needed to reproduce a problem.
+
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
@@ -26,6 +29,11 @@ once users can update.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+In particular: how the integration stores the Suunto OAuth2 tokens (integration
+configuration) and the COROS session (`/data/state.json`), and what it sends to
+the Suunto and COROS servers.
+
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the third-party services this integration talks to (the Suunto Cloud API and the
+COROS Training Hub: report to Suunto or COROS).

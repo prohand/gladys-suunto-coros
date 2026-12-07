@@ -1,41 +1,73 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
+// Scene actions (manifest `scene_actions`), registered by index.js with
 // `gladys.onSceneAction(key, ...)`.
 //
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+//   - sync_now          read the cloud now (one account or all), report what came;
+//   - get_last_workout  the last workout and the 7-day totals of an account, as
+//                       outputs for the next actions ("send a message: 10 km!").
 //
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// `fields` arrive resolved by the core (a `"source": "devices"` field is the
+// chosen device external_id). Outputs are scalars, declared in the manifest.
+// The scene TRIGGERS (`new_workout`, `account_disconnected`) are fired by the
+// service when it syncs (src/service.js).
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+function targetAccounts(service, deviceId) {
+  if (!deviceId) {
+    return service.accounts;
+  }
+  const account = service.accountByDevice(deviceId);
+  if (!account) {
+    throw new Error(`Unknown device ${deviceId}`);
+  }
+  return [account];
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async sync_now(service, { fields }) {
+    logger.info(`Scene action sync_now <- ${fields.device ?? 'all accounts'}`);
+    const accounts = targetAccounts(service, fields.device);
+    let newWorkouts = 0;
+    for (const account of accounts) {
+      const result = await service.syncAccount(account, { force: true });
+      newWorkouts += result.newWorkouts.length;
+    }
+    // The most recent workout among the synced accounts.
+    const last = accounts
+      .map((account) => account.lastWorkout)
+      .filter(Boolean)
+      .sort((a, b) => b.start.localeCompare(a.start))[0];
+    return {
+      new_workouts: newWorkouts,
+      last_workout_sport: last?.sport ?? null,
+      last_workout_distance_km: last?.distanceKm ?? null,
+    };
+  },
+
+  async get_last_workout(service, { fields }) {
+    logger.info(`Scene action get_last_workout <- ${fields.device}`);
+    const [account] = targetAccounts(service, fields.device);
+    if (!account.snapshot.lastSync) {
+      // Never read since the start: read it once (respects the Suunto quota).
+      await service.syncAccount(account, { force: true });
+    }
+    const last = account.lastWorkout;
+    const week = account.week;
+    return {
+      found: Boolean(last),
+      sport: last?.sport ?? null,
+      name: last?.name ?? null,
+      distance_km: last?.distanceKm ?? null,
+      duration_minutes: last?.durationMinutes ?? null,
+      calories: last?.calories ?? null,
+      avg_heart_rate: last?.avgHeartRate ?? null,
+      start_time: last?.start ?? null,
+      week_workouts: week.count,
+      week_distance_km: week.distanceKm,
+    };
   },
 };
